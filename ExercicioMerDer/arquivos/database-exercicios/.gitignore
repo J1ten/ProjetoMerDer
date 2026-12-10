@@ -1,0 +1,8 @@
+# Artefatos locais
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+.env
+.vscode/
+.idea/

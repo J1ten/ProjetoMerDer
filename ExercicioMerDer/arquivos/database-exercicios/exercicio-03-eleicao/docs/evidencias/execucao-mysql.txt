@@ -1,0 +1,682 @@
+﻿Evidencia de execucao real - Exercicio 03 (Eleicao Ficticia)
+MySQL 8.0.44 - instancia temporaria isolada na porta 3307
+Data da execucao: 2026-12-09
+Ordem: 01_ddl.sql -> 02_dml.sql -> 03_dql.sql -> validacao.sql
+
+--------------
+CREATE DATABASE IF NOT EXISTS ELEICAO
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_general_ci
+--------------
+
+Query OK, 1 row affected, 1 warning (0.00 sec)
+
+--------------
+SET FOREIGN_KEY_CHECKS = 0
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+DROP TABLE IF EXISTS VOTO
+--------------
+
+Query OK, 0 rows affected (0.03 sec)
+
+--------------
+DROP TABLE IF EXISTS CANDIDATO
+--------------
+
+Query OK, 0 rows affected (0.02 sec)
+
+--------------
+DROP TABLE IF EXISTS ELEITOR
+--------------
+
+Query OK, 0 rows affected (0.02 sec)
+
+--------------
+DROP TABLE IF EXISTS PARTIDO
+--------------
+
+Query OK, 0 rows affected (0.02 sec)
+
+--------------
+DROP TABLE IF EXISTS CARGO
+--------------
+
+Query OK, 0 rows affected (0.01 sec)
+
+--------------
+SET FOREIGN_KEY_CHECKS = 1
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+CREATE TABLE CARGO (
+    Codigo_Cargo INT           NOT NULL,
+    Nome_Cargo   VARCHAR(50)   NOT NULL,
+    Salario      DECIMAL(10,2) NOT NULL,
+    Numero_Vagas INT           NOT NULL,
+    CONSTRAINT pk_cargo PRIMARY KEY (Codigo_Cargo),
+    CONSTRAINT uq_cargo_nome UNIQUE (Nome_Cargo),
+    CONSTRAINT uq_cargo_vagas UNIQUE (Numero_Vagas),
+    CONSTRAINT ck_cargo_salario CHECK (Salario >= 0),
+    CONSTRAINT ck_cargo_vagas CHECK (Numero_Vagas > 0)
+) ENGINE = InnoDB
+--------------
+
+Query OK, 0 rows affected (0.04 sec)
+
+--------------
+CREATE TABLE PARTIDO (
+    Codigo_Partido INT         NOT NULL,
+    Sigla          CHAR(6)     NOT NULL,
+    Nome           VARCHAR(80) NOT NULL,
+    Numero         INT         NOT NULL,
+    CONSTRAINT pk_partido PRIMARY KEY (Codigo_Partido),
+    CONSTRAINT uq_partido_sigla UNIQUE (Sigla),
+    CONSTRAINT uq_partido_nome UNIQUE (Nome),
+    CONSTRAINT uq_partido_numero UNIQUE (Numero),
+    CONSTRAINT ck_partido_numero CHECK (Numero BETWEEN 10 AND 99)
+) ENGINE = InnoDB
+--------------
+
+Query OK, 0 rows affected (0.04 sec)
+
+--------------
+CREATE TABLE CANDIDATO (
+    Numero_Candidato INT          NOT NULL,
+    Nome             VARCHAR(100) NOT NULL,
+    Codigo_Cargo     INT          NOT NULL,
+    Codigo_Partido   INT          NOT NULL,
+    CONSTRAINT pk_candidato PRIMARY KEY (Numero_Candidato),
+    CONSTRAINT uq_candidato_nome UNIQUE (Nome),
+    CONSTRAINT fk_candidato_cargo
+        FOREIGN KEY (Codigo_Cargo) REFERENCES CARGO (Codigo_Cargo)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_candidato_partido
+        FOREIGN KEY (Codigo_Partido) REFERENCES PARTIDO (Codigo_Partido)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    INDEX idx_candidato_cargo (Codigo_Cargo),
+    INDEX idx_candidato_partido (Codigo_Partido)
+) ENGINE = InnoDB
+--------------
+
+Query OK, 0 rows affected (0.04 sec)
+
+--------------
+CREATE TABLE ELEITOR (
+    Titulo_Eleitor   VARCHAR(20)  NOT NULL,
+    Zona_Eleitoral   CHAR(3)      NOT NULL,
+    Sessao_Eleitoral CHAR(4)      NOT NULL,
+    Nome             VARCHAR(100) NOT NULL,
+    CONSTRAINT pk_eleitor PRIMARY KEY (Titulo_Eleitor)
+) ENGINE = InnoDB
+--------------
+
+Query OK, 0 rows affected (0.03 sec)
+
+--------------
+CREATE TABLE VOTO (
+    Titulo_Eleitor   VARCHAR(20) NOT NULL,
+    Numero_Candidato INT         NOT NULL,
+    CONSTRAINT pk_voto PRIMARY KEY (Titulo_Eleitor),
+    CONSTRAINT fk_voto_eleitor
+        FOREIGN KEY (Titulo_Eleitor) REFERENCES ELEITOR (Titulo_Eleitor)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_voto_candidato
+        FOREIGN KEY (Numero_Candidato) REFERENCES CANDIDATO (Numero_Candidato)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    INDEX idx_voto_candidato (Numero_Candidato)
+) ENGINE = InnoDB
+--------------
+
+Query OK, 0 rows affected (0.04 sec)
+
+Bye
+--------------
+SET NAMES utf8mb4
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+INSERT INTO CARGO (Codigo_Cargo, Nome_Cargo, Salario, Numero_Vagas) VALUES
+    (1, 'Vereador', 3500.00, 9),
+    (2, 'Prefeito', 18000.00, 1),
+    (3, 'Deputado Estadual', 25000.00, 3),
+    (4, 'Deputado Federal', 30000.00, 2)
+--------------
+
+Query OK, 4 rows affected (0.01 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+--------------
+INSERT INTO PARTIDO (Codigo_Partido, Sigla, Nome, Numero) VALUES
+    (1, 'PFA', 'Partido Ficticio Alfa', 11),
+    (2, 'PFB', 'Partido Ficticio Beta', 22),
+    (3, 'PFC', 'Partido Ficticio Gama', 33),
+    (4, 'PFD', 'Partido Ficticio Delta', 44),
+    (5, 'PFE', 'Partido Ficticio Epsilon', 55),
+    (6, 'PFF', 'Partido Ficticio Zeta', 66),
+    (7, 'PFG', 'Partido Ficticio Sigma', 77),
+    (8, 'PFH', 'Partido Ficticio Omega', 88)
+--------------
+
+Query OK, 8 rows affected (0.01 sec)
+Records: 8  Duplicates: 0  Warnings: 0
+
+--------------
+INSERT INTO CANDIDATO (Numero_Candidato, Nome, Codigo_Cargo, Codigo_Partido) VALUES
+    (1001, 'Candidato Ficticio 01', 1, 1),
+    (1002, 'Candidato Ficticio 02', 2, 2),
+    (1003, 'Candidato Ficticio 03', 3, 3),
+    (1004, 'Candidato Ficticio 04', 4, 4),
+    (1005, 'Candidato Ficticio 05', 1, 5),
+    (1006, 'Candidato Ficticio 06', 2, 6),
+    (1007, 'Candidato Ficticio 07', 3, 7),
+    (1008, 'Candidato Ficticio 08', 4, 8),
+    (1009, 'Candidato Ficticio 09', 1, 1),
+    (1010, 'Candidato Ficticio 10', 2, 2),
+    (1011, 'Candidato Ficticio 11', 3, 3),
+    (1012, 'Candidato Ficticio 12', 4, 4),
+    (1013, 'Candidato Ficticio 13', 1, 5),
+    (1014, 'Candidato Ficticio 14', 2, 6),
+    (1015, 'Candidato Ficticio 15', 3, 7),
+    (1016, 'Candidato Ficticio 16', 4, 8),
+    (1017, 'Candidato Ficticio 17', 1, 1),
+    (1018, 'Candidato Ficticio 18', 2, 2),
+    (1019, 'Candidato Ficticio 19', 3, 3),
+    (1020, 'Candidato Ficticio 20', 4, 4),
+    (1021, 'Candidato Ficticio 21', 1, 5),
+    (1022, 'Candidato Ficticio 22', 2, 6),
+    (1023, 'Candidato Ficticio 23', 3, 7),
+    (1024, 'Candidato Ficticio 24', 4, 8),
+    (1025, 'Candidato Ficticio 25', 1, 1),
+    (1026, 'Candidato Ficticio 26', 2, 2),
+    (1027, 'Candidato Ficticio 27', 3, 3),
+    (1028, 'Candidato Ficticio 28', 4, 4),
+    (1029, 'Candidato Ficticio 29', 1, 5),
+    (1030, 'Candidato Ficticio 30', 2, 6)
+--------------
+
+Query OK, 30 rows affected (0.01 sec)
+Records: 30  Duplicates: 0  Warnings: 0
+
+--------------
+INSERT INTO ELEITOR (Titulo_Eleitor, Zona_Eleitoral, Sessao_Eleitoral, Nome) VALUES
+    ('TIT-FICT-0001', '001', '0001', 'Eleitor Ficticio 001'),
+    ('TIT-FICT-0002', '002', '0002', 'Eleitor Ficticio 002'),
+    ('TIT-FICT-0003', '003', '0003', 'Eleitor Ficticio 003'),
+    ('TIT-FICT-0004', '004', '0004', 'Eleitor Ficticio 004'),
+    ('TIT-FICT-0005', '005', '0005', 'Eleitor Ficticio 005'),
+    ('TIT-FICT-0006', '006', '0006', 'Eleitor Ficticio 006'),
+    ('TIT-FICT-0007', '007', '0007', 'Eleitor Ficticio 007'),
+    ('TIT-FICT-0008', '008', '0008', 'Eleitor Ficticio 008'),
+    ('TIT-FICT-0009', '009', '0009', 'Eleitor Ficticio 009'),
+    ('TIT-FICT-0010', '010', '0010', 'Eleitor Ficticio 010'),
+    ('TIT-FICT-0011', '001', '0011', 'Eleitor Ficticio 011'),
+    ('TIT-FICT-0012', '002', '0012', 'Eleitor Ficticio 012'),
+    ('TIT-FICT-0013', '003', '0013', 'Eleitor Ficticio 013'),
+    ('TIT-FICT-0014', '004', '0014', 'Eleitor Ficticio 014'),
+    ('TIT-FICT-0015', '005', '0015', 'Eleitor Ficticio 015'),
+    ('TIT-FICT-0016', '006', '0016', 'Eleitor Ficticio 016'),
+    ('TIT-FICT-0017', '007', '0017', 'Eleitor Ficticio 017'),
+    ('TIT-FICT-0018', '008', '0018', 'Eleitor Ficticio 018'),
+    ('TIT-FICT-0019', '009', '0019', 'Eleitor Ficticio 019'),
+    ('TIT-FICT-0020', '010', '0020', 'Eleitor Ficticio 020'),
+    ('TIT-FICT-0021', '001', '0001', 'Eleitor Ficticio 021'),
+    ('TIT-FICT-0022', '002', '0002', 'Eleitor Ficticio 022'),
+    ('TIT-FICT-0023', '003', '0003', 'Eleitor Ficticio 023'),
+    ('TIT-FICT-0024', '004', '0004', 'Eleitor Ficticio 024'),
+    ('TIT-FICT-0025', '005', '0005', 'Eleitor Ficticio 025'),
+    ('TIT-FICT-0026', '006', '0006', 'Eleitor Ficticio 026'),
+    ('TIT-FICT-0027', '007', '0007', 'Eleitor Ficticio 027'),
+    ('TIT-FICT-0028', '008', '0008', 'Eleitor Ficticio 028'),
+    ('TIT-FICT-0029', '009', '0009', 'Eleitor Ficticio 029'),
+    ('TIT-FICT-0030', '010', '0010', 'Eleitor Ficticio 030'),
+    ('TIT-FICT-0031', '001', '0011', 'Eleitor Ficticio 031'),
+    ('TIT-FICT-0032', '002', '0012', 'Eleitor Ficticio 032'),
+    ('TIT-FICT-0033', '003', '0013', 'Eleitor Ficticio 033'),
+    ('TIT-FICT-0034', '004', '0014', 'Eleitor Ficticio 034'),
+    ('TIT-FICT-0035', '005', '0015', 'Eleitor Ficticio 035'),
+    ('TIT-FICT-0036', '006', '0016', 'Eleitor Ficticio 036'),
+    ('TIT-FICT-0037', '007', '0017', 'Eleitor Ficticio 037'),
+    ('TIT-FICT-0038', '008', '0018', 'Eleitor Ficticio 038'),
+    ('TIT-FICT-0039', '009', '0019', 'Eleitor Ficticio 039'),
+    ('TIT-FICT-0040', '010', '0020', 'Eleitor Ficticio 040'),
+    ('TIT-FICT-0041', '001', '0001', 'Eleitor Ficticio 041'),
+    ('TIT-FICT-0042', '002', '0002', 'Eleitor Ficticio 042'),
+    ('TIT-FICT-0043', '003', '0003', 'Eleitor Ficticio 043'),
+    ('TIT-FICT-0044', '004', '0004', 'Eleitor Ficticio 044'),
+    ('TIT-FICT-0045', '005', '0005', 'Eleitor Ficticio 045'),
+    ('TIT-FICT-0046', '006', '0006', 'Eleitor Ficticio 046'),
+    ('TIT-FICT-0047', '007', '0007', 'Eleitor Ficticio 047'),
+    ('TIT-FICT-0048', '008', '0008', 'Eleitor Ficticio 048'),
+    ('TIT-FICT-0049', '009', '0009', 'Eleitor Ficticio 049'),
+    ('TIT-FICT-0050', '010', '0010', 'Eleitor Ficticio 050'),
+    ('TIT-FICT-0051', '001', '0011', 'Eleitor Ficticio 051'),
+    ('TIT-FICT-0052', '002', '0012', 'Eleitor Ficticio 052'),
+    ('TIT-FICT-0053', '003', '0013', 'Eleitor Ficticio 053'),
+    ('TIT-FICT-0054', '004', '0014', 'Eleitor Ficticio 054'),
+    ('TIT-FICT-0055', '005', '0015', 'Eleitor Ficticio 055'),
+    ('TIT-FICT-0056', '006', '0016', 'Eleitor Ficticio 056'),
+    ('TIT-FICT-0057', '007', '0017', 'Eleitor Ficticio 057'),
+    ('TIT-FICT-0058', '008', '0018', 'Eleitor Ficticio 058'),
+    ('TIT-FICT-0059', '009', '0019', 'Eleitor Ficticio 059'),
+    ('TIT-FICT-0060', '010', '0020', 'Eleitor Ficticio 060'),
+    ('TIT-FICT-0061', '001', '0001', 'Eleitor Ficticio 061'),
+    ('TIT-FICT-0062', '002', '0002', 'Eleitor Ficticio 062'),
+    ('TIT-FICT-0063', '003', '0003', 'Eleitor Ficticio 063'),
+    ('TIT-FICT-0064', '004', '0004', 'Eleitor Ficticio 064'),
+    ('TIT-FICT-0065', '005', '0005', 'Eleitor Ficticio 065'),
+    ('TIT-FICT-0066', '006', '0006', 'Eleitor Ficticio 066'),
+    ('TIT-FICT-0067', '007', '0007', 'Eleitor Ficticio 067'),
+    ('TIT-FICT-0068', '008', '0008', 'Eleitor Ficticio 068'),
+    ('TIT-FICT-0069', '009', '0009', 'Eleitor Ficticio 069'),
+    ('TIT-FICT-0070', '010', '0010', 'Eleitor Ficticio 070'),
+    ('TIT-FICT-0071', '001', '0011', 'Eleitor Ficticio 071'),
+    ('TIT-FICT-0072', '002', '0012', 'Eleitor Ficticio 072'),
+    ('TIT-FICT-0073', '003', '0013', 'Eleitor Ficticio 073'),
+    ('TIT-FICT-0074', '004', '0014', 'Eleitor Ficticio 074'),
+    ('TIT-FICT-0075', '005', '0015', 'Eleitor Ficticio 075'),
+    ('TIT-FICT-0076', '006', '0016', 'Eleitor Ficticio 076'),
+    ('TIT-FICT-0077', '007', '0017', 'Eleitor Ficticio 077'),
+    ('TIT-FICT-0078', '008', '0018', 'Eleitor Ficticio 078'),
+    ('TIT-FICT-0079', '009', '0019', 'Eleitor Ficticio 079'),
+    ('TIT-FICT-0080', '010', '0020', 'Eleitor Ficticio 080'),
+    ('TIT-FICT-0081', '001', '0001', 'Eleitor Ficticio 081'),
+    ('TIT-FICT-0082', '002', '0002', 'Eleitor Ficticio 082'),
+    ('TIT-FICT-0083', '003', '0003', 'Eleitor Ficticio 083'),
+    ('TIT-FICT-0084', '004', '0004', 'Eleitor Ficticio 084'),
+    ('TIT-FICT-0085', '005', '0005', 'Eleitor Ficticio 085'),
+    ('TIT-FICT-0086', '006', '0006', 'Eleitor Ficticio 086'),
+    ('TIT-FICT-0087', '007', '0007', 'Eleitor Ficticio 087'),
+    ('TIT-FICT-0088', '008', '0008', 'Eleitor Ficticio 088'),
+    ('TIT-FICT-0089', '009', '0009', 'Eleitor Ficticio 089'),
+    ('TIT-FICT-0090', '010', '0010', 'Eleitor Ficticio 090'),
+    ('TIT-FICT-0091', '001', '0011', 'Eleitor Ficticio 091'),
+    ('TIT-FICT-0092', '002', '0012', 'Eleitor Ficticio 092'),
+    ('TIT-FICT-0093', '003', '0013', 'Eleitor Ficticio 093'),
+    ('TIT-FICT-0094', '004', '0014', 'Eleitor Ficticio 094'),
+    ('TIT-FICT-0095', '005', '0015', 'Eleitor Ficticio 095'),
+    ('TIT-FICT-0096', '006', '0016', 'Eleitor Ficticio 096'),
+    ('TIT-FICT-0097', '007', '0017', 'Eleitor Ficticio 097'),
+    ('TIT-FICT-0098', '008', '0018', 'Eleitor Ficticio 098'),
+    ('TIT-FICT-0099', '009', '0019', 'Eleitor Ficticio 099'),
+    ('TIT-FICT-0100', '010', '0020', 'Eleitor Ficticio 100')
+--------------
+
+Query OK, 100 rows affected (0.01 sec)
+Records: 100  Duplicates: 0  Warnings: 0
+
+--------------
+INSERT INTO VOTO (Titulo_Eleitor, Numero_Candidato) VALUES
+    ('TIT-FICT-0001', 1008),
+    ('TIT-FICT-0002', 1015),
+    ('TIT-FICT-0003', 1022),
+    ('TIT-FICT-0004', 1029),
+    ('TIT-FICT-0005', 1006),
+    ('TIT-FICT-0006', 1013),
+    ('TIT-FICT-0007', 1020),
+    ('TIT-FICT-0008', 1027),
+    ('TIT-FICT-0009', 1004),
+    ('TIT-FICT-0010', 1011),
+    ('TIT-FICT-0011', 1018),
+    ('TIT-FICT-0012', 1025),
+    ('TIT-FICT-0013', 1002),
+    ('TIT-FICT-0014', 1009),
+    ('TIT-FICT-0015', 1016),
+    ('TIT-FICT-0016', 1023),
+    ('TIT-FICT-0017', 1030),
+    ('TIT-FICT-0018', 1007),
+    ('TIT-FICT-0019', 1014),
+    ('TIT-FICT-0020', 1021),
+    ('TIT-FICT-0021', 1028),
+    ('TIT-FICT-0022', 1005),
+    ('TIT-FICT-0023', 1012),
+    ('TIT-FICT-0024', 1019),
+    ('TIT-FICT-0025', 1026),
+    ('TIT-FICT-0026', 1003),
+    ('TIT-FICT-0027', 1010),
+    ('TIT-FICT-0028', 1017),
+    ('TIT-FICT-0029', 1024),
+    ('TIT-FICT-0030', 1001),
+    ('TIT-FICT-0031', 1008),
+    ('TIT-FICT-0032', 1015),
+    ('TIT-FICT-0033', 1022),
+    ('TIT-FICT-0034', 1029),
+    ('TIT-FICT-0035', 1006),
+    ('TIT-FICT-0036', 1013),
+    ('TIT-FICT-0037', 1020),
+    ('TIT-FICT-0038', 1027),
+    ('TIT-FICT-0039', 1004),
+    ('TIT-FICT-0040', 1011),
+    ('TIT-FICT-0041', 1018),
+    ('TIT-FICT-0042', 1025),
+    ('TIT-FICT-0043', 1002),
+    ('TIT-FICT-0044', 1009),
+    ('TIT-FICT-0045', 1016),
+    ('TIT-FICT-0046', 1023),
+    ('TIT-FICT-0047', 1030),
+    ('TIT-FICT-0048', 1007),
+    ('TIT-FICT-0049', 1014),
+    ('TIT-FICT-0050', 1021),
+    ('TIT-FICT-0051', 1028),
+    ('TIT-FICT-0052', 1005),
+    ('TIT-FICT-0053', 1012),
+    ('TIT-FICT-0054', 1019),
+    ('TIT-FICT-0055', 1026),
+    ('TIT-FICT-0056', 1003),
+    ('TIT-FICT-0057', 1010),
+    ('TIT-FICT-0058', 1017),
+    ('TIT-FICT-0059', 1024),
+    ('TIT-FICT-0060', 1001),
+    ('TIT-FICT-0061', 1008),
+    ('TIT-FICT-0062', 1015),
+    ('TIT-FICT-0063', 1022),
+    ('TIT-FICT-0064', 1029),
+    ('TIT-FICT-0065', 1006),
+    ('TIT-FICT-0066', 1013),
+    ('TIT-FICT-0067', 1020),
+    ('TIT-FICT-0068', 1027),
+    ('TIT-FICT-0069', 1004),
+    ('TIT-FICT-0070', 1011),
+    ('TIT-FICT-0071', 1018),
+    ('TIT-FICT-0072', 1025),
+    ('TIT-FICT-0073', 1002),
+    ('TIT-FICT-0074', 1009),
+    ('TIT-FICT-0075', 1016),
+    ('TIT-FICT-0076', 1023),
+    ('TIT-FICT-0077', 1030),
+    ('TIT-FICT-0078', 1007),
+    ('TIT-FICT-0079', 1014),
+    ('TIT-FICT-0080', 1021),
+    ('TIT-FICT-0081', 1028),
+    ('TIT-FICT-0082', 1005),
+    ('TIT-FICT-0083', 1012),
+    ('TIT-FICT-0084', 1019),
+    ('TIT-FICT-0085', 1026),
+    ('TIT-FICT-0086', 1003),
+    ('TIT-FICT-0087', 1010),
+    ('TIT-FICT-0088', 1017),
+    ('TIT-FICT-0089', 1024),
+    ('TIT-FICT-0090', 1001),
+    ('TIT-FICT-0091', 1008),
+    ('TIT-FICT-0092', 1015)
+--------------
+
+Query OK, 92 rows affected (0.01 sec)
+Records: 92  Duplicates: 0  Warnings: 0
+
+--------------
+UPDATE ELEITOR
+SET Sessao_Eleitoral = '0099'
+WHERE Titulo_Eleitor = 'TIT-FICT-0001'
+--------------
+
+Query OK, 1 row affected (0.00 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+INSERT INTO ELEITOR (Titulo_Eleitor, Zona_Eleitoral, Sessao_Eleitoral, Nome)
+VALUES ('TIT-FICT-9999', '999', '9999', 'Eleitor Temporario Ficticio')
+--------------
+
+Query OK, 1 row affected (0.00 sec)
+
+--------------
+DELETE FROM ELEITOR
+WHERE Titulo_Eleitor = 'TIT-FICT-9999'
+--------------
+
+Query OK, 1 row affected (0.00 sec)
+
+Bye
+--------------
+SELECT
+    ca.Numero_Candidato,
+    ca.Nome           AS candidato,
+    cg.Nome_Cargo,
+    p.Sigla           AS partido_sigla,
+    p.Nome            AS partido_nome
+FROM CANDIDATO AS ca
+INNER JOIN CARGO AS cg
+    ON cg.Codigo_Cargo = ca.Codigo_Cargo
+INNER JOIN PARTIDO AS p
+    ON p.Codigo_Partido = ca.Codigo_Partido
+ORDER BY cg.Nome_Cargo, ca.Nome
+--------------
+
++------------------+-----------------------+-------------------+---------------+--------------------------+
+| Numero_Candidato | candidato             | Nome_Cargo        | partido_sigla | partido_nome             |
++------------------+-----------------------+-------------------+---------------+--------------------------+
+|             1003 | Candidato Ficticio 03 | Deputado Estadual | PFC           | Partido Ficticio Gama    |
+|             1007 | Candidato Ficticio 07 | Deputado Estadual | PFG           | Partido Ficticio Sigma   |
+|             1011 | Candidato Ficticio 11 | Deputado Estadual | PFC           | Partido Ficticio Gama    |
+|             1015 | Candidato Ficticio 15 | Deputado Estadual | PFG           | Partido Ficticio Sigma   |
+|             1019 | Candidato Ficticio 19 | Deputado Estadual | PFC           | Partido Ficticio Gama    |
+|             1023 | Candidato Ficticio 23 | Deputado Estadual | PFG           | Partido Ficticio Sigma   |
+|             1027 | Candidato Ficticio 27 | Deputado Estadual | PFC           | Partido Ficticio Gama    |
+|             1004 | Candidato Ficticio 04 | Deputado Federal  | PFD           | Partido Ficticio Delta   |
+|             1008 | Candidato Ficticio 08 | Deputado Federal  | PFH           | Partido Ficticio Omega   |
+|             1012 | Candidato Ficticio 12 | Deputado Federal  | PFD           | Partido Ficticio Delta   |
+|             1016 | Candidato Ficticio 16 | Deputado Federal  | PFH           | Partido Ficticio Omega   |
+|             1020 | Candidato Ficticio 20 | Deputado Federal  | PFD           | Partido Ficticio Delta   |
+|             1024 | Candidato Ficticio 24 | Deputado Federal  | PFH           | Partido Ficticio Omega   |
+|             1028 | Candidato Ficticio 28 | Deputado Federal  | PFD           | Partido Ficticio Delta   |
+|             1002 | Candidato Ficticio 02 | Prefeito          | PFB           | Partido Ficticio Beta    |
+|             1006 | Candidato Ficticio 06 | Prefeito          | PFF           | Partido Ficticio Zeta    |
+|             1010 | Candidato Ficticio 10 | Prefeito          | PFB           | Partido Ficticio Beta    |
+|             1014 | Candidato Ficticio 14 | Prefeito          | PFF           | Partido Ficticio Zeta    |
+|             1018 | Candidato Ficticio 18 | Prefeito          | PFB           | Partido Ficticio Beta    |
+|             1022 | Candidato Ficticio 22 | Prefeito          | PFF           | Partido Ficticio Zeta    |
+|             1026 | Candidato Ficticio 26 | Prefeito          | PFB           | Partido Ficticio Beta    |
+|             1030 | Candidato Ficticio 30 | Prefeito          | PFF           | Partido Ficticio Zeta    |
+|             1001 | Candidato Ficticio 01 | Vereador          | PFA           | Partido Ficticio Alfa    |
+|             1005 | Candidato Ficticio 05 | Vereador          | PFE           | Partido Ficticio Epsilon |
+|             1009 | Candidato Ficticio 09 | Vereador          | PFA           | Partido Ficticio Alfa    |
+|             1013 | Candidato Ficticio 13 | Vereador          | PFE           | Partido Ficticio Epsilon |
+|             1017 | Candidato Ficticio 17 | Vereador          | PFA           | Partido Ficticio Alfa    |
+|             1021 | Candidato Ficticio 21 | Vereador          | PFE           | Partido Ficticio Epsilon |
+|             1025 | Candidato Ficticio 25 | Vereador          | PFA           | Partido Ficticio Alfa    |
+|             1029 | Candidato Ficticio 29 | Vereador          | PFE           | Partido Ficticio Epsilon |
++------------------+-----------------------+-------------------+---------------+--------------------------+
+30 rows in set (0.00 sec)
+
+--------------
+SELECT
+    ca.Numero_Candidato,
+    ca.Nome,
+    cg.Nome_Cargo,
+    COUNT(v.Titulo_Eleitor) AS total_votos
+FROM CANDIDATO AS ca
+INNER JOIN CARGO AS cg
+    ON cg.Codigo_Cargo = ca.Codigo_Cargo
+LEFT JOIN VOTO AS v
+    ON v.Numero_Candidato = ca.Numero_Candidato
+GROUP BY ca.Numero_Candidato, ca.Nome, cg.Nome_Cargo
+ORDER BY total_votos DESC, ca.Nome
+--------------
+
++------------------+-----------------------+-------------------+-------------+
+| Numero_Candidato | Nome                  | Nome_Cargo        | total_votos |
++------------------+-----------------------+-------------------+-------------+
+|             1008 | Candidato Ficticio 08 | Deputado Federal  |           4 |
+|             1015 | Candidato Ficticio 15 | Deputado Estadual |           4 |
+|             1001 | Candidato Ficticio 01 | Vereador          |           3 |
+|             1002 | Candidato Ficticio 02 | Prefeito          |           3 |
+|             1003 | Candidato Ficticio 03 | Deputado Estadual |           3 |
+|             1004 | Candidato Ficticio 04 | Deputado Federal  |           3 |
+|             1005 | Candidato Ficticio 05 | Vereador          |           3 |
+|             1006 | Candidato Ficticio 06 | Prefeito          |           3 |
+|             1007 | Candidato Ficticio 07 | Deputado Estadual |           3 |
+|             1009 | Candidato Ficticio 09 | Vereador          |           3 |
+|             1010 | Candidato Ficticio 10 | Prefeito          |           3 |
+|             1011 | Candidato Ficticio 11 | Deputado Estadual |           3 |
+|             1012 | Candidato Ficticio 12 | Deputado Federal  |           3 |
+|             1013 | Candidato Ficticio 13 | Vereador          |           3 |
+|             1014 | Candidato Ficticio 14 | Prefeito          |           3 |
+|             1016 | Candidato Ficticio 16 | Deputado Federal  |           3 |
+|             1017 | Candidato Ficticio 17 | Vereador          |           3 |
+|             1018 | Candidato Ficticio 18 | Prefeito          |           3 |
+|             1019 | Candidato Ficticio 19 | Deputado Estadual |           3 |
+|             1020 | Candidato Ficticio 20 | Deputado Federal  |           3 |
+|             1021 | Candidato Ficticio 21 | Vereador          |           3 |
+|             1022 | Candidato Ficticio 22 | Prefeito          |           3 |
+|             1023 | Candidato Ficticio 23 | Deputado Estadual |           3 |
+|             1024 | Candidato Ficticio 24 | Deputado Federal  |           3 |
+|             1025 | Candidato Ficticio 25 | Vereador          |           3 |
+|             1026 | Candidato Ficticio 26 | Prefeito          |           3 |
+|             1027 | Candidato Ficticio 27 | Deputado Estadual |           3 |
+|             1028 | Candidato Ficticio 28 | Deputado Federal  |           3 |
+|             1029 | Candidato Ficticio 29 | Vereador          |           3 |
+|             1030 | Candidato Ficticio 30 | Prefeito          |           3 |
++------------------+-----------------------+-------------------+-------------+
+30 rows in set (0.00 sec)
+
+--------------
+SELECT
+    p.Codigo_Partido,
+    p.Sigla,
+    p.Nome,
+    COUNT(v.Titulo_Eleitor) AS total_votos
+FROM PARTIDO AS p
+LEFT JOIN CANDIDATO AS ca
+    ON ca.Codigo_Partido = p.Codigo_Partido
+LEFT JOIN VOTO AS v
+    ON v.Numero_Candidato = ca.Numero_Candidato
+GROUP BY p.Codigo_Partido, p.Sigla, p.Nome
+ORDER BY total_votos DESC, p.Sigla
+--------------
+
++----------------+-------+--------------------------+-------------+
+| Codigo_Partido | Sigla | Nome                     | total_votos |
++----------------+-------+--------------------------+-------------+
+|              1 | PFA   | Partido Ficticio Alfa    |          12 |
+|              2 | PFB   | Partido Ficticio Beta    |          12 |
+|              3 | PFC   | Partido Ficticio Gama    |          12 |
+|              4 | PFD   | Partido Ficticio Delta   |          12 |
+|              5 | PFE   | Partido Ficticio Epsilon |          12 |
+|              6 | PFF   | Partido Ficticio Zeta    |          12 |
+|              7 | PFG   | Partido Ficticio Sigma   |          10 |
+|              8 | PFH   | Partido Ficticio Omega   |          10 |
++----------------+-------+--------------------------+-------------+
+8 rows in set (0.00 sec)
+
+--------------
+SELECT
+    e.Titulo_Eleitor,
+    e.Nome,
+    e.Zona_Eleitoral,
+    e.Sessao_Eleitoral
+FROM ELEITOR AS e
+LEFT JOIN VOTO AS v
+    ON v.Titulo_Eleitor = e.Titulo_Eleitor
+WHERE v.Titulo_Eleitor IS NULL
+ORDER BY e.Nome
+--------------
+
++----------------+----------------------+----------------+------------------+
+| Titulo_Eleitor | Nome                 | Zona_Eleitoral | Sessao_Eleitoral |
++----------------+----------------------+----------------+------------------+
+| TIT-FICT-0093  | Eleitor Ficticio 093 | 003            | 0013             |
+| TIT-FICT-0094  | Eleitor Ficticio 094 | 004            | 0014             |
+| TIT-FICT-0095  | Eleitor Ficticio 095 | 005            | 0015             |
+| TIT-FICT-0096  | Eleitor Ficticio 096 | 006            | 0016             |
+| TIT-FICT-0097  | Eleitor Ficticio 097 | 007            | 0017             |
+| TIT-FICT-0098  | Eleitor Ficticio 098 | 008            | 0018             |
+| TIT-FICT-0099  | Eleitor Ficticio 099 | 009            | 0019             |
+| TIT-FICT-0100  | Eleitor Ficticio 100 | 010            | 0020             |
++----------------+----------------------+----------------+------------------+
+8 rows in set (0.00 sec)
+
+--------------
+WITH votos_por_candidato AS (
+    SELECT
+        ca.Numero_Candidato,
+        ca.Nome,
+        ca.Codigo_Cargo,
+        COUNT(v.Titulo_Eleitor) AS total_votos
+    FROM CANDIDATO AS ca
+    LEFT JOIN VOTO AS v
+        ON v.Numero_Candidato = ca.Numero_Candidato
+    GROUP BY ca.Numero_Candidato, ca.Nome, ca.Codigo_Cargo
+),
+ranking AS (
+    SELECT
+        vpc.*,
+        ROW_NUMBER() OVER (
+            PARTITION BY vpc.Codigo_Cargo
+            ORDER BY vpc.total_votos DESC, vpc.Nome
+        ) AS posicao
+    FROM votos_por_candidato AS vpc
+)
+SELECT
+    cg.Nome_Cargo,
+    r.Nome             AS candidato_mais_votado,
+    r.total_votos
+FROM ranking AS r
+INNER JOIN CARGO AS cg
+    ON cg.Codigo_Cargo = r.Codigo_Cargo
+WHERE r.posicao = 1
+ORDER BY cg.Nome_Cargo
+--------------
+
++-------------------+-----------------------+-------------+
+| Nome_Cargo        | candidato_mais_votado | total_votos |
++-------------------+-----------------------+-------------+
+| Deputado Estadual | Candidato Ficticio 15 |           4 |
+| Deputado Federal  | Candidato Ficticio 08 |           4 |
+| Prefeito          | Candidato Ficticio 02 |           3 |
+| Vereador          | Candidato Ficticio 01 |           3 |
++-------------------+-----------------------+-------------+
+4 rows in set (0.00 sec)
+
+Bye
+--------------
+SELECT 'CARGO' AS tabela, COUNT(*) AS registros, 4 AS esperado FROM CARGO
+UNION ALL
+SELECT 'PARTIDO', COUNT(*), 8 FROM PARTIDO
+UNION ALL
+SELECT 'CANDIDATO', COUNT(*), 30 FROM CANDIDATO
+UNION ALL
+SELECT 'ELEITOR', COUNT(*), 100 FROM ELEITOR
+UNION ALL
+SELECT 'VOTO', COUNT(*), 92 FROM VOTO
+--------------
+
++-----------+-----------+----------+
+| tabela    | registros | esperado |
++-----------+-----------+----------+
+| CARGO     |         4 |        4 |
+| PARTIDO   |         8 |        8 |
+| CANDIDATO |        30 |       30 |
+| ELEITOR   |       100 |      100 |
+| VOTO      |        92 |       92 |
++-----------+-----------+----------+
+5 rows in set (0.00 sec)
+
+--------------
+SELECT v.*
+FROM VOTO AS v
+LEFT JOIN ELEITOR AS e ON e.Titulo_Eleitor = v.Titulo_Eleitor
+LEFT JOIN CANDIDATO AS c ON c.Numero_Candidato = v.Numero_Candidato
+WHERE e.Titulo_Eleitor IS NULL OR c.Numero_Candidato IS NULL
+--------------
+
+Empty set (0.00 sec)
+
+--------------
+SELECT c.*
+FROM CANDIDATO AS c
+LEFT JOIN CARGO AS cg ON cg.Codigo_Cargo = c.Codigo_Cargo
+LEFT JOIN PARTIDO AS p ON p.Codigo_Partido = c.Codigo_Partido
+WHERE cg.Codigo_Cargo IS NULL OR p.Codigo_Partido IS NULL
+--------------
+
+Empty set (0.00 sec)
+
+Bye

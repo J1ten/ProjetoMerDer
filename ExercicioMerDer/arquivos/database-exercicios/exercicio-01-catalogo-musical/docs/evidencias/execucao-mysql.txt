@@ -1,0 +1,536 @@
+﻿Evidencia de execucao real - Exercicio 01 (Catalogo Musical)
+MySQL 8.0.44 - instancia temporaria isolada na porta 3307
+Data da execucao: 2026-12-09
+Ordem: 01_ddl.sql -> 02_dml.sql -> 03_dql.sql -> validacao.sql
+
+--------------
+CREATE DATABASE IF NOT EXISTS CATALOGO_MUSICAL
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_general_ci
+--------------
+
+Query OK, 1 row affected, 1 warning (0.00 sec)
+
+--------------
+SET FOREIGN_KEY_CHECKS = 0
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+DROP TABLE IF EXISTS MUSICA
+--------------
+
+Query OK, 0 rows affected (0.02 sec)
+
+--------------
+DROP TABLE IF EXISTS CANTOR
+--------------
+
+Query OK, 0 rows affected (0.01 sec)
+
+--------------
+DROP TABLE IF EXISTS CD
+--------------
+
+Query OK, 0 rows affected (0.01 sec)
+
+--------------
+SET FOREIGN_KEY_CHECKS = 1
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+CREATE TABLE CD (
+    cod_cd      INT          NOT NULL,
+    nome        VARCHAR(120) NOT NULL,
+    gravadora   VARCHAR(80)  NOT NULL,
+    data        DATE         NOT NULL,
+    CONSTRAINT pk_cd PRIMARY KEY (cod_cd),
+    CONSTRAINT ck_cd_codigo CHECK (cod_cd > 0)
+) ENGINE = InnoDB
+--------------
+
+Query OK, 0 rows affected (0.03 sec)
+
+--------------
+CREATE TABLE CANTOR (
+    cod_cantor  INT          NOT NULL,
+    nome        VARCHAR(120) NOT NULL,
+    biografia   TEXT         NULL,
+    CONSTRAINT pk_cantor PRIMARY KEY (cod_cantor),
+    CONSTRAINT ck_cantor_codigo CHECK (cod_cantor > 0)
+) ENGINE = InnoDB
+--------------
+
+Query OK, 0 rows affected (0.03 sec)
+
+--------------
+CREATE TABLE MUSICA (
+    cod_cd           INT          NOT NULL,
+    numero_musica    SMALLINT     NOT NULL,
+    titulo           VARCHAR(150) NOT NULL,
+    cod_cantor       INT          NOT NULL,
+    tempo_segundos   INT          NOT NULL,
+    genero           VARCHAR(30)  NOT NULL,
+    CONSTRAINT pk_musica PRIMARY KEY (cod_cd, numero_musica),
+    CONSTRAINT ck_musica_numero CHECK (numero_musica > 0),
+    CONSTRAINT ck_musica_tempo CHECK (tempo_segundos > 0),
+    CONSTRAINT fk_musica_cd
+        FOREIGN KEY (cod_cd) REFERENCES CD (cod_cd)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_musica_cantor
+        FOREIGN KEY (cod_cantor) REFERENCES CANTOR (cod_cantor)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    INDEX idx_musica_cantor (cod_cantor),
+    INDEX idx_musica_genero (genero)
+) ENGINE = InnoDB
+--------------
+
+Query OK, 0 rows affected (0.04 sec)
+
+Bye
+--------------
+SET NAMES utf8mb4
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+INSERT INTO CD (cod_cd, nome, gravadora, data) VALUES
+    (1, 'Fantasia', 'Som Preso', '1985-07-02'),
+    (2, 'Fantasia de Verao', 'Som Preso', '1999-10-20'),
+    (3, 'Romantico Total', 'RGB', '2001-09-21'),
+    (4, 'Popular 2000', 'RGB', '2000-06-10')
+--------------
+
+Query OK, 4 rows affected (0.01 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+--------------
+INSERT INTO CANTOR (cod_cantor, nome, biografia) VALUES
+    (1, 'Marisa aos Montes', 'Nasceu no Rio de Janeiro em 1970. Gravou varios CDs. Formou recentemente os Canabalistas.'),
+    (2, 'Zeca Sertanejo', 'Nasceu em Sao Paulo. Nao bebe. Nao fuma. Tem 3 filhos.'),
+    (3, 'Alexandre Xicara', 'Toca pagode desde os 12 anos. Comportamento calmo. Gravou tambem MPB.'),
+    (4, 'Emerson Seringueira', 'Canta MPB e sucessos internacionais desde 1990. Vendeu mais de 3 milhoes de discos.'),
+    (5, 'Martinho do Bairro', 'Alem de pagode, canta sertanejo desde crianca. Tem familia no Rio de Janeiro.')
+--------------
+
+Query OK, 5 rows affected (0.00 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+--------------
+INSERT INTO MUSICA (cod_cd, numero_musica, titulo, cod_cantor, tempo_segundos, genero) VALUES
+    (1, 1, 'Coracao apaixonado', 1, 120, 'MPB'),
+    (1, 2, 'Coracao dilacerado', 2, 180, 'MPB'),
+    (1, 3, 'Mulher', 1, 120, 'PAGODE'),
+    (1, 4, 'Mulheres apaixonadas', 4, 178, 'MPB'),
+    (1, 5, 'Vou embora', 5, 300, 'SAMBA'),
+    (2, 1, 'Adeus para sempre', 2, 180, 'SAMBA'),
+    (2, 2, 'Nova infancia', 4, 198, 'MPB'),
+    (2, 3, 'Eu voltei', 5, 345, 'MPB'),
+    (2, 4, 'Volta para mim', 5, 532, 'SAMBA'),
+    (3, 1, 'Amor de irmao', 4, 123, 'SAMBA'),
+    (3, 2, 'Amigo', 3, 452, 'SERTANEJO'),
+    (3, 3, 'Amigo para sempre', 2, 89, 'SERTANEJO'),
+    (3, 4, 'Cancao para o amigo', 1, 365, 'MPB'),
+    (4, 1, 'Andancas', 2, 320, 'MPB'),
+    (4, 2, 'Irmao do coracao', 4, 180, 'MPB'),
+    (4, 3, 'Amor de mae', 3, 124, 'PAGODE')
+--------------
+
+Query OK, 16 rows affected (0.00 sec)
+Records: 16  Duplicates: 0  Warnings: 0
+
+--------------
+INSERT INTO CD (cod_cd, nome, gravadora, data) VALUES
+    (5, 'Ecos do Amanhecer', 'Estudio Nebula', '2004-03-14'),
+    (6, 'Rotas Inventadas', 'Discos Prisma', '2008-11-03'),
+    (7, 'Noites de Marfim', 'Estudio Nebula', '2012-05-18'),
+    (8, 'Jardim de Sons', 'Ondas Livres', '2015-09-26'),
+    (9, 'Viagem ao Vento', 'Discos Prisma', '2018-02-10'),
+    (10, 'Mar de Papel', 'Ondas Livres', '2020-07-04'),
+    (11, 'Estrelas na Janela', 'Voz Urbana', '2023-08-29'),
+    (12, 'Cidade Imaginada', 'Voz Urbana', '2025-01-13')
+--------------
+
+Query OK, 8 rows affected (0.01 sec)
+Records: 8  Duplicates: 0  Warnings: 0
+
+--------------
+INSERT INTO CANTOR (cod_cantor, nome, biografia) VALUES
+    (6, 'Lina das Nuvens', 'Personagem artistica ficticia de musica independente.'),
+    (7, 'Caio da Aurora', 'Cantor ficticio de pop alternativo.'),
+    (8, 'Nara Horizonte', 'Interprete ficticia de cancoes regionais.'),
+    (9, 'Davi dos Ventos', 'Musico ficticio com repertorio instrumental.'),
+    (10, 'Bela Lua Nova', 'Cantora ficticia de MPB contemporanea.'),
+    (11, 'Noah das Mares', 'Personagem artistico ficticio de samba.'),
+    (12, 'Mila Vagalume', 'Artista ficticia de musica eletronica.'),
+    (13, 'Teo Rio Azul', 'Compositor ficticio de rock alternativo.'),
+    (14, 'Iris do Vale', 'Interprete ficticia de jazz.'),
+    (15, 'Ravi Sol Nascente', 'Cantor ficticio de forro e ritmos regionais.')
+--------------
+
+Query OK, 10 rows affected (0.00 sec)
+Records: 10  Duplicates: 0  Warnings: 0
+
+--------------
+INSERT INTO MUSICA (cod_cd, numero_musica, titulo, cod_cantor, tempo_segundos, genero) VALUES
+    (5, 1, 'Brisa do Vento', 6, 179, 'SAMBA'),
+    (5, 2, 'Brisa na Cidade', 7, 216, 'ROCK'),
+    (5, 3, 'Brisa de Papel', 8, 253, 'POP'),
+    (5, 4, 'Brisa sem Pressa', 9, 290, 'JAZZ'),
+    (5, 5, 'Brisa das Estrelas', 10, 327, 'FORRO'),
+    (5, 6, 'Brisa no Horizonte', 11, 364, 'PAGODE'),
+    (6, 1, 'Sol do Vento', 10, 230, 'ROCK'),
+    (6, 2, 'Sol na Cidade', 11, 267, 'POP'),
+    (6, 3, 'Sol de Papel', 12, 304, 'JAZZ'),
+    (6, 4, 'Sol sem Pressa', 13, 341, 'FORRO'),
+    (6, 5, 'Sol das Estrelas', 14, 378, 'PAGODE'),
+    (6, 6, 'Sol no Horizonte', 15, 145, 'SERTANEJO'),
+    (7, 1, 'Lua do Vento', 14, 281, 'POP'),
+    (7, 2, 'Lua na Cidade', 15, 318, 'JAZZ'),
+    (7, 3, 'Lua de Papel', 6, 355, 'FORRO'),
+    (7, 4, 'Lua sem Pressa', 7, 392, 'PAGODE'),
+    (7, 5, 'Lua das Estrelas', 8, 159, 'SERTANEJO'),
+    (7, 6, 'Lua no Horizonte', 9, 196, 'ELETRONICA'),
+    (8, 1, 'Acorde do Vento', 8, 332, 'JAZZ'),
+    (8, 2, 'Acorde na Cidade', 9, 369, 'FORRO'),
+    (8, 3, 'Acorde de Papel', 10, 406, 'PAGODE'),
+    (8, 4, 'Acorde sem Pressa', 11, 173, 'SERTANEJO'),
+    (8, 5, 'Acorde das Estrelas', 12, 210, 'ELETRONICA'),
+    (8, 6, 'Acorde no Horizonte', 13, 247, 'MPB'),
+    (9, 1, 'Ponte do Vento', 12, 383, 'FORRO'),
+    (9, 2, 'Ponte na Cidade', 13, 150, 'PAGODE'),
+    (9, 3, 'Ponte de Papel', 14, 187, 'SERTANEJO'),
+    (9, 4, 'Ponte sem Pressa', 15, 224, 'ELETRONICA'),
+    (9, 5, 'Ponte das Estrelas', 6, 261, 'MPB'),
+    (9, 6, 'Ponte no Horizonte', 7, 298, 'SAMBA'),
+    (10, 1, 'Viagem do Vento', 6, 164, 'PAGODE'),
+    (10, 2, 'Viagem na Cidade', 7, 201, 'SERTANEJO'),
+    (10, 3, 'Viagem de Papel', 8, 238, 'ELETRONICA'),
+    (10, 4, 'Viagem sem Pressa', 9, 275, 'MPB'),
+    (10, 5, 'Viagem das Estrelas', 10, 312, 'SAMBA'),
+    (10, 6, 'Viagem no Horizonte', 11, 349, 'ROCK'),
+    (11, 1, 'Mare do Vento', 10, 215, 'SERTANEJO'),
+    (11, 2, 'Mare na Cidade', 11, 252, 'ELETRONICA'),
+    (11, 3, 'Mare de Papel', 12, 289, 'MPB'),
+    (11, 4, 'Mare sem Pressa', 13, 326, 'SAMBA'),
+    (11, 5, 'Mare das Estrelas', 14, 363, 'ROCK'),
+    (11, 6, 'Mare no Horizonte', 15, 400, 'POP'),
+    (12, 1, 'Luz do Vento', 14, 266, 'ELETRONICA'),
+    (12, 2, 'Luz na Cidade', 15, 303, 'MPB'),
+    (12, 3, 'Luz de Papel', 6, 340, 'SAMBA'),
+    (12, 4, 'Luz sem Pressa', 7, 377, 'ROCK'),
+    (12, 5, 'Luz das Estrelas', 8, 144, 'POP'),
+    (12, 6, 'Luz no Horizonte', 9, 181, 'JAZZ')
+--------------
+
+Query OK, 48 rows affected (0.00 sec)
+Records: 48  Duplicates: 0  Warnings: 0
+
+--------------
+UPDATE CANTOR
+SET biografia = 'Personagem ficticia de MPB e musica independente.'
+WHERE cod_cantor = 6
+--------------
+
+Query OK, 1 row affected (0.00 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+INSERT INTO CANTOR (cod_cantor, nome, biografia)
+VALUES (16, 'Cantor Temporario Ficticio', 'Registro temporario para demonstrar DELETE.')
+--------------
+
+Query OK, 1 row affected (0.00 sec)
+
+--------------
+DELETE FROM CANTOR
+WHERE cod_cantor = 16
+--------------
+
+Query OK, 1 row affected (0.00 sec)
+
+Bye
+--------------
+SELECT
+    cd.cod_cd,
+    cd.nome                       AS nome_cd,
+    m.numero_musica,
+    m.titulo,
+    c.nome                        AS interprete,
+    m.tempo_segundos,
+    SEC_TO_TIME(m.tempo_segundos) AS duracao
+FROM CD AS cd
+INNER JOIN MUSICA AS m
+    ON m.cod_cd = cd.cod_cd
+INNER JOIN CANTOR AS c
+    ON c.cod_cantor = m.cod_cantor
+ORDER BY cd.cod_cd, m.numero_musica
+--------------
+
++--------+--------------------+---------------+----------------------+---------------------+----------------+----------+
+| cod_cd | nome_cd            | numero_musica | titulo               | interprete          | tempo_segundos | duracao  |
++--------+--------------------+---------------+----------------------+---------------------+----------------+----------+
+|      1 | Fantasia           |             1 | Coracao apaixonado   | Marisa aos Montes   |            120 | 00:02:00 |
+|      1 | Fantasia           |             2 | Coracao dilacerado   | Zeca Sertanejo      |            180 | 00:03:00 |
+|      1 | Fantasia           |             3 | Mulher               | Marisa aos Montes   |            120 | 00:02:00 |
+|      1 | Fantasia           |             4 | Mulheres apaixonadas | Emerson Seringueira |            178 | 00:02:58 |
+|      1 | Fantasia           |             5 | Vou embora           | Martinho do Bairro  |            300 | 00:05:00 |
+|      2 | Fantasia de Verao  |             1 | Adeus para sempre    | Zeca Sertanejo      |            180 | 00:03:00 |
+|      2 | Fantasia de Verao  |             2 | Nova infancia        | Emerson Seringueira |            198 | 00:03:18 |
+|      2 | Fantasia de Verao  |             3 | Eu voltei            | Martinho do Bairro  |            345 | 00:05:45 |
+|      2 | Fantasia de Verao  |             4 | Volta para mim       | Martinho do Bairro  |            532 | 00:08:52 |
+|      3 | Romantico Total    |             1 | Amor de irmao        | Emerson Seringueira |            123 | 00:02:03 |
+|      3 | Romantico Total    |             2 | Amigo                | Alexandre Xicara    |            452 | 00:07:32 |
+|      3 | Romantico Total    |             3 | Amigo para sempre    | Zeca Sertanejo      |             89 | 00:01:29 |
+|      3 | Romantico Total    |             4 | Cancao para o amigo  | Marisa aos Montes   |            365 | 00:06:05 |
+|      4 | Popular 2000       |             1 | Andancas             | Zeca Sertanejo      |            320 | 00:05:20 |
+|      4 | Popular 2000       |             2 | Irmao do coracao     | Emerson Seringueira |            180 | 00:03:00 |
+|      4 | Popular 2000       |             3 | Amor de mae          | Alexandre Xicara    |            124 | 00:02:04 |
+|      5 | Ecos do Amanhecer  |             1 | Brisa do Vento       | Lina das Nuvens     |            179 | 00:02:59 |
+|      5 | Ecos do Amanhecer  |             2 | Brisa na Cidade      | Caio da Aurora      |            216 | 00:03:36 |
+|      5 | Ecos do Amanhecer  |             3 | Brisa de Papel       | Nara Horizonte      |            253 | 00:04:13 |
+|      5 | Ecos do Amanhecer  |             4 | Brisa sem Pressa     | Davi dos Ventos     |            290 | 00:04:50 |
+|      5 | Ecos do Amanhecer  |             5 | Brisa das Estrelas   | Bela Lua Nova       |            327 | 00:05:27 |
+|      5 | Ecos do Amanhecer  |             6 | Brisa no Horizonte   | Noah das Mares      |            364 | 00:06:04 |
+|      6 | Rotas Inventadas   |             1 | Sol do Vento         | Bela Lua Nova       |            230 | 00:03:50 |
+|      6 | Rotas Inventadas   |             2 | Sol na Cidade        | Noah das Mares      |            267 | 00:04:27 |
+|      6 | Rotas Inventadas   |             3 | Sol de Papel         | Mila Vagalume       |            304 | 00:05:04 |
+|      6 | Rotas Inventadas   |             4 | Sol sem Pressa       | Teo Rio Azul        |            341 | 00:05:41 |
+|      6 | Rotas Inventadas   |             5 | Sol das Estrelas     | Iris do Vale        |            378 | 00:06:18 |
+|      6 | Rotas Inventadas   |             6 | Sol no Horizonte     | Ravi Sol Nascente   |            145 | 00:02:25 |
+|      7 | Noites de Marfim   |             1 | Lua do Vento         | Iris do Vale        |            281 | 00:04:41 |
+|      7 | Noites de Marfim   |             2 | Lua na Cidade        | Ravi Sol Nascente   |            318 | 00:05:18 |
+|      7 | Noites de Marfim   |             3 | Lua de Papel         | Lina das Nuvens     |            355 | 00:05:55 |
+|      7 | Noites de Marfim   |             4 | Lua sem Pressa       | Caio da Aurora      |            392 | 00:06:32 |
+|      7 | Noites de Marfim   |             5 | Lua das Estrelas     | Nara Horizonte      |            159 | 00:02:39 |
+|      7 | Noites de Marfim   |             6 | Lua no Horizonte     | Davi dos Ventos     |            196 | 00:03:16 |
+|      8 | Jardim de Sons     |             1 | Acorde do Vento      | Nara Horizonte      |            332 | 00:05:32 |
+|      8 | Jardim de Sons     |             2 | Acorde na Cidade     | Davi dos Ventos     |            369 | 00:06:09 |
+|      8 | Jardim de Sons     |             3 | Acorde de Papel      | Bela Lua Nova       |            406 | 00:06:46 |
+|      8 | Jardim de Sons     |             4 | Acorde sem Pressa    | Noah das Mares      |            173 | 00:02:53 |
+|      8 | Jardim de Sons     |             5 | Acorde das Estrelas  | Mila Vagalume       |            210 | 00:03:30 |
+|      8 | Jardim de Sons     |             6 | Acorde no Horizonte  | Teo Rio Azul        |            247 | 00:04:07 |
+|      9 | Viagem ao Vento    |             1 | Ponte do Vento       | Mila Vagalume       |            383 | 00:06:23 |
+|      9 | Viagem ao Vento    |             2 | Ponte na Cidade      | Teo Rio Azul        |            150 | 00:02:30 |
+|      9 | Viagem ao Vento    |             3 | Ponte de Papel       | Iris do Vale        |            187 | 00:03:07 |
+|      9 | Viagem ao Vento    |             4 | Ponte sem Pressa     | Ravi Sol Nascente   |            224 | 00:03:44 |
+|      9 | Viagem ao Vento    |             5 | Ponte das Estrelas   | Lina das Nuvens     |            261 | 00:04:21 |
+|      9 | Viagem ao Vento    |             6 | Ponte no Horizonte   | Caio da Aurora      |            298 | 00:04:58 |
+|     10 | Mar de Papel       |             1 | Viagem do Vento      | Lina das Nuvens     |            164 | 00:02:44 |
+|     10 | Mar de Papel       |             2 | Viagem na Cidade     | Caio da Aurora      |            201 | 00:03:21 |
+|     10 | Mar de Papel       |             3 | Viagem de Papel      | Nara Horizonte      |            238 | 00:03:58 |
+|     10 | Mar de Papel       |             4 | Viagem sem Pressa    | Davi dos Ventos     |            275 | 00:04:35 |
+|     10 | Mar de Papel       |             5 | Viagem das Estrelas  | Bela Lua Nova       |            312 | 00:05:12 |
+|     10 | Mar de Papel       |             6 | Viagem no Horizonte  | Noah das Mares      |            349 | 00:05:49 |
+|     11 | Estrelas na Janela |             1 | Mare do Vento        | Bela Lua Nova       |            215 | 00:03:35 |
+|     11 | Estrelas na Janela |             2 | Mare na Cidade       | Noah das Mares      |            252 | 00:04:12 |
+|     11 | Estrelas na Janela |             3 | Mare de Papel        | Mila Vagalume       |            289 | 00:04:49 |
+|     11 | Estrelas na Janela |             4 | Mare sem Pressa      | Teo Rio Azul        |            326 | 00:05:26 |
+|     11 | Estrelas na Janela |             5 | Mare das Estrelas    | Iris do Vale        |            363 | 00:06:03 |
+|     11 | Estrelas na Janela |             6 | Mare no Horizonte    | Ravi Sol Nascente   |            400 | 00:06:40 |
+|     12 | Cidade Imaginada   |             1 | Luz do Vento         | Iris do Vale        |            266 | 00:04:26 |
+|     12 | Cidade Imaginada   |             2 | Luz na Cidade        | Ravi Sol Nascente   |            303 | 00:05:03 |
+|     12 | Cidade Imaginada   |             3 | Luz de Papel         | Lina das Nuvens     |            340 | 00:05:40 |
+|     12 | Cidade Imaginada   |             4 | Luz sem Pressa       | Caio da Aurora      |            377 | 00:06:17 |
+|     12 | Cidade Imaginada   |             5 | Luz das Estrelas     | Nara Horizonte      |            144 | 00:02:24 |
+|     12 | Cidade Imaginada   |             6 | Luz no Horizonte     | Davi dos Ventos     |            181 | 00:03:01 |
++--------+--------------------+---------------+----------------------+---------------------+----------------+----------+
+64 rows in set (0.00 sec)
+
+--------------
+SELECT
+    m.titulo,
+    c.nome                        AS interprete,
+    m.tempo_segundos,
+    SEC_TO_TIME(m.tempo_segundos) AS duracao
+FROM MUSICA AS m
+INNER JOIN CANTOR AS c
+    ON c.cod_cantor = m.cod_cantor
+WHERE m.tempo_segundos > 300
+ORDER BY m.tempo_segundos DESC, m.titulo
+--------------
+
++---------------------+--------------------+----------------+----------+
+| titulo              | interprete         | tempo_segundos | duracao  |
++---------------------+--------------------+----------------+----------+
+| Volta para mim      | Martinho do Bairro |            532 | 00:08:52 |
+| Amigo               | Alexandre Xicara   |            452 | 00:07:32 |
+| Acorde de Papel     | Bela Lua Nova      |            406 | 00:06:46 |
+| Mare no Horizonte   | Ravi Sol Nascente  |            400 | 00:06:40 |
+| Lua sem Pressa      | Caio da Aurora     |            392 | 00:06:32 |
+| Ponte do Vento      | Mila Vagalume      |            383 | 00:06:23 |
+| Sol das Estrelas    | Iris do Vale       |            378 | 00:06:18 |
+| Luz sem Pressa      | Caio da Aurora     |            377 | 00:06:17 |
+| Acorde na Cidade    | Davi dos Ventos    |            369 | 00:06:09 |
+| Cancao para o amigo | Marisa aos Montes  |            365 | 00:06:05 |
+| Brisa no Horizonte  | Noah das Mares     |            364 | 00:06:04 |
+| Mare das Estrelas   | Iris do Vale       |            363 | 00:06:03 |
+| Lua de Papel        | Lina das Nuvens    |            355 | 00:05:55 |
+| Viagem no Horizonte | Noah das Mares     |            349 | 00:05:49 |
+| Eu voltei           | Martinho do Bairro |            345 | 00:05:45 |
+| Sol sem Pressa      | Teo Rio Azul       |            341 | 00:05:41 |
+| Luz de Papel        | Lina das Nuvens    |            340 | 00:05:40 |
+| Acorde do Vento     | Nara Horizonte     |            332 | 00:05:32 |
+| Brisa das Estrelas  | Bela Lua Nova      |            327 | 00:05:27 |
+| Mare sem Pressa     | Teo Rio Azul       |            326 | 00:05:26 |
+| Andancas            | Zeca Sertanejo     |            320 | 00:05:20 |
+| Lua na Cidade       | Ravi Sol Nascente  |            318 | 00:05:18 |
+| Viagem das Estrelas | Bela Lua Nova      |            312 | 00:05:12 |
+| Sol de Papel        | Mila Vagalume      |            304 | 00:05:04 |
+| Luz na Cidade       | Ravi Sol Nascente  |            303 | 00:05:03 |
++---------------------+--------------------+----------------+----------+
+25 rows in set (0.00 sec)
+
+--------------
+SELECT
+    cd.cod_cd,
+    cd.nome                              AS nome_cd,
+    COUNT(*)                             AS qtde_faixas,
+    SEC_TO_TIME(SUM(m.tempo_segundos))   AS duracao_total
+FROM CD AS cd
+INNER JOIN MUSICA AS m
+    ON m.cod_cd = cd.cod_cd
+GROUP BY cd.cod_cd, cd.nome
+HAVING COUNT(*) >= 5
+ORDER BY qtde_faixas DESC, cd.nome
+--------------
+
++--------+--------------------+-------------+---------------+
+| cod_cd | nome_cd            | qtde_faixas | duracao_total |
++--------+--------------------+-------------+---------------+
+|     12 | Cidade Imaginada   |           6 | 00:26:51      |
+|      5 | Ecos do Amanhecer  |           6 | 00:27:09      |
+|     11 | Estrelas na Janela |           6 | 00:30:45      |
+|      8 | Jardim de Sons     |           6 | 00:28:57      |
+|     10 | Mar de Papel       |           6 | 00:25:39      |
+|      7 | Noites de Marfim   |           6 | 00:28:21      |
+|      6 | Rotas Inventadas   |           6 | 00:27:45      |
+|      9 | Viagem ao Vento    |           6 | 00:25:03      |
+|      1 | Fantasia           |           5 | 00:14:58      |
++--------+--------------------+-------------+---------------+
+9 rows in set (0.00 sec)
+
+--------------
+SELECT
+    c.cod_cantor,
+    c.nome,
+    COUNT(*)                                  AS qtde_faixas,
+    ROUND(AVG(m.tempo_segundos), 1)           AS media_segundos
+FROM CANTOR AS c
+INNER JOIN MUSICA AS m
+    ON m.cod_cantor = c.cod_cantor
+GROUP BY c.cod_cantor, c.nome
+HAVING COUNT(*) > 4
+ORDER BY qtde_faixas DESC, c.nome
+--------------
+
++------------+-------------------+-------------+----------------+
+| cod_cantor | nome              | qtde_faixas | media_segundos |
++------------+-------------------+-------------+----------------+
+|         10 | Bela Lua Nova     |           5 |          298.0 |
+|          7 | Caio da Aurora    |           5 |          296.8 |
+|          9 | Davi dos Ventos   |           5 |          262.2 |
+|         14 | Iris do Vale      |           5 |          295.0 |
+|          6 | Lina das Nuvens   |           5 |          259.8 |
+|          8 | Nara Horizonte    |           5 |          225.2 |
+|         11 | Noah das Mares    |           5 |          281.0 |
+|         15 | Ravi Sol Nascente |           5 |          278.0 |
++------------+-------------------+-------------+----------------+
+8 rows in set (0.00 sec)
+
+--------------
+SELECT
+    m.titulo,
+    cd.nome                       AS nome_cd,
+    c.nome                        AS interprete,
+    m.tempo_segundos,
+    SEC_TO_TIME(m.tempo_segundos) AS duracao
+FROM MUSICA AS m
+INNER JOIN CD AS cd
+    ON cd.cod_cd = m.cod_cd
+INNER JOIN CANTOR AS c
+    ON c.cod_cantor = m.cod_cantor
+WHERE m.tempo_segundos > (
+    SELECT AVG(tempo_segundos)
+    FROM MUSICA
+)
+ORDER BY m.tempo_segundos DESC, m.titulo
+--------------
+
++---------------------+--------------------+--------------------+----------------+----------+
+| titulo              | nome_cd            | interprete         | tempo_segundos | duracao  |
++---------------------+--------------------+--------------------+----------------+----------+
+| Volta para mim      | Fantasia de Verao  | Martinho do Bairro |            532 | 00:08:52 |
+| Amigo               | Romantico Total    | Alexandre Xicara   |            452 | 00:07:32 |
+| Acorde de Papel     | Jardim de Sons     | Bela Lua Nova      |            406 | 00:06:46 |
+| Mare no Horizonte   | Estrelas na Janela | Ravi Sol Nascente  |            400 | 00:06:40 |
+| Lua sem Pressa      | Noites de Marfim   | Caio da Aurora     |            392 | 00:06:32 |
+| Ponte do Vento      | Viagem ao Vento    | Mila Vagalume      |            383 | 00:06:23 |
+| Sol das Estrelas    | Rotas Inventadas   | Iris do Vale       |            378 | 00:06:18 |
+| Luz sem Pressa      | Cidade Imaginada   | Caio da Aurora     |            377 | 00:06:17 |
+| Acorde na Cidade    | Jardim de Sons     | Davi dos Ventos    |            369 | 00:06:09 |
+| Cancao para o amigo | Romantico Total    | Marisa aos Montes  |            365 | 00:06:05 |
+| Brisa no Horizonte  | Ecos do Amanhecer  | Noah das Mares     |            364 | 00:06:04 |
+| Mare das Estrelas   | Estrelas na Janela | Iris do Vale       |            363 | 00:06:03 |
+| Lua de Papel        | Noites de Marfim   | Lina das Nuvens    |            355 | 00:05:55 |
+| Viagem no Horizonte | Mar de Papel       | Noah das Mares     |            349 | 00:05:49 |
+| Eu voltei           | Fantasia de Verao  | Martinho do Bairro |            345 | 00:05:45 |
+| Sol sem Pressa      | Rotas Inventadas   | Teo Rio Azul       |            341 | 00:05:41 |
+| Luz de Papel        | Cidade Imaginada   | Lina das Nuvens    |            340 | 00:05:40 |
+| Acorde do Vento     | Jardim de Sons     | Nara Horizonte     |            332 | 00:05:32 |
+| Brisa das Estrelas  | Ecos do Amanhecer  | Bela Lua Nova      |            327 | 00:05:27 |
+| Mare sem Pressa     | Estrelas na Janela | Teo Rio Azul       |            326 | 00:05:26 |
+| Andancas            | Popular 2000       | Zeca Sertanejo     |            320 | 00:05:20 |
+| Lua na Cidade       | Noites de Marfim   | Ravi Sol Nascente  |            318 | 00:05:18 |
+| Viagem das Estrelas | Mar de Papel       | Bela Lua Nova      |            312 | 00:05:12 |
+| Sol de Papel        | Rotas Inventadas   | Mila Vagalume      |            304 | 00:05:04 |
+| Luz na Cidade       | Cidade Imaginada   | Ravi Sol Nascente  |            303 | 00:05:03 |
+| Vou embora          | Fantasia           | Martinho do Bairro |            300 | 00:05:00 |
+| Ponte no Horizonte  | Viagem ao Vento    | Caio da Aurora     |            298 | 00:04:58 |
+| Brisa sem Pressa    | Ecos do Amanhecer  | Davi dos Ventos    |            290 | 00:04:50 |
+| Mare de Papel       | Estrelas na Janela | Mila Vagalume      |            289 | 00:04:49 |
+| Lua do Vento        | Noites de Marfim   | Iris do Vale       |            281 | 00:04:41 |
+| Viagem sem Pressa   | Mar de Papel       | Davi dos Ventos    |            275 | 00:04:35 |
+| Sol na Cidade       | Rotas Inventadas   | Noah das Mares     |            267 | 00:04:27 |
++---------------------+--------------------+--------------------+----------------+----------+
+32 rows in set (0.00 sec)
+
+Bye
+--------------
+SELECT 'CD' AS tabela, COUNT(*) AS registros, 12 AS esperado FROM CD
+UNION ALL
+SELECT 'CANTOR', COUNT(*), 15 FROM CANTOR
+UNION ALL
+SELECT 'MUSICA', COUNT(*), 64 FROM MUSICA
+--------------
+
++--------+-----------+----------+
+| tabela | registros | esperado |
++--------+-----------+----------+
+| CD     |        12 |       12 |
+| CANTOR |        15 |       15 |
+| MUSICA |        64 |       64 |
++--------+-----------+----------+
+3 rows in set (0.00 sec)
+
+--------------
+SELECT m.*
+FROM MUSICA AS m
+LEFT JOIN CD AS cd ON cd.cod_cd = m.cod_cd
+LEFT JOIN CANTOR AS c ON c.cod_cantor = m.cod_cantor
+WHERE cd.cod_cd IS NULL OR c.cod_cantor IS NULL
+--------------
+
+Empty set (0.00 sec)
+
+--------------
+SELECT * FROM MUSICA WHERE tempo_segundos <= 0 OR numero_musica <= 0
+--------------
+
+Empty set (0.00 sec)
+
+Bye
